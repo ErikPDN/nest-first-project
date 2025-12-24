@@ -1,26 +1,40 @@
 import { Injectable } from '@nestjs/common';
 import { CreateDeveloperDto } from './dto/create-developer.dto';
 import { UpdateDeveloperDto } from './dto/update-developer.dto';
+import { Repository } from 'typeorm';
+import { Developer } from './entities/developer.entity';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class DevelopersService {
-  create(createDeveloperDto: CreateDeveloperDto) {
-    return 'This action adds a new developer';
+  constructor(
+    @InjectRepository(Developer)
+    private readonly developerRepository: Repository<Developer>
+  ) {}
+
+  create(dto: CreateDeveloperDto) {
+    const developer = this.developerRepository.create(dto);
+    return this.developerRepository.save(developer);
   }
 
   findAll() {
-    return `This action returns all developers`;
+    return this.developerRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} developer`;
+  findOne(id: string) {
+    return this.developerRepository.findOneBy({ id });
   }
 
-  update(id: number, updateDeveloperDto: UpdateDeveloperDto) {
-    return `This action updates a #${id} developer`;
+  async update(id: string, updateDeveloperDto: UpdateDeveloperDto) {
+    const developer = await this.developerRepository.findOneBy({ id });
+    if (!developer) return null;
+    this.developerRepository.merge(developer, updateDeveloperDto);
+    return this.developerRepository.save(developer);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} developer`;
+  async remove(id: string) {
+    const developer = await this.developerRepository.findOneBy({ id });
+    if (!developer) return null;
+    return this.developerRepository.remove(developer);
   }
 }
